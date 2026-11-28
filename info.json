@@ -1,0 +1,13 @@
+{
+    "name": "quality-rockets",
+    "version": "0.1.0",
+    "title": "Quality Rockets",
+    "author": "Yessica_ (Liz Kazimiera)",
+    "dependencies": [
+        "base >= 2.1",
+        "space-age"
+    ],
+    "description": "Adds the ability to use higher quality materials to build rockets, increasing their lift capacity.",
+    "factorio_version": "2.1",
+    "space_travel_required": true
+}
