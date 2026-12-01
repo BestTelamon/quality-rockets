@@ -2,6 +2,13 @@
 new thumbnail
 
 # Technical
+- change recipe/quality of an existing silo
+- unlock t4 and 5t with appropriate researches
+
+# Polish
+- silo names become `Rocket Silo (Quality) (Quality)` where one is the recipe, the other is the silo. only silo building quality should remain
+- silo recipes have a weird way of displaying the quality of input ingredients
+- silo recipe icons are all the same and should show the quality symbols
 
 ## Required behavior
 

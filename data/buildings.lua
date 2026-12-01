@@ -11,13 +11,14 @@ for _, tier in ipairs(config.tiers) do
     local silo = table.deepcopy(base_silo)
     silo.name = tier.silo
     silo.localised_name = {"", {"entity-name.rocket-silo"}, " (", {"quality-name." .. tier.quality}, ")"}
-    silo.hidden = true
-    silo.hidden_in_factoriopedia = true
+    silo.hidden = false -- TODO back to true for release
+    silo.hidden_in_factoriopedia = false -- TODO back to true for release
     silo.minable.result = "rocket-silo"
     silo.placeable_by = {item = "rocket-silo", count = 1}
     silo.crafting_categories = {config.category}
     silo.fixed_recipe = tier.recipe
     silo.fixed_quality = "normal"
+    silo.disabled_when_recipe_not_researched = true
     -- Weight is in grams; vanilla capacities are 1000/1300/1600/1900/2500 kg.
     -- Entity quality affects the inherited silo behavior, not this tier's capacity.
     silo.lift_weight = base_lift_weight * tier.multiplier

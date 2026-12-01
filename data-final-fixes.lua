@@ -22,7 +22,7 @@ for index, tier in ipairs(config.tiers) do
     recipe.localised_description = {
         "quality-rockets.recipe-description",
         {"quality-name." .. tier.quality},
-        base_lift_weight * tier.multiplier / 1000,
+        tostring(base_lift_weight * tier.multiplier / 1000),
     }
     recipe.order = (template.order or "") .. "-quality-rockets-" .. index
     for _, ingredient in ipairs(recipe.ingredients) do
