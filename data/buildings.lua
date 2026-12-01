@@ -1,0 +1,106 @@
+-- Keep the Space Age silo as the template before replacing it with the selector.
+local config = require("shared")
+local base_silo = data.raw["rocket-silo"]["rocket-silo"]
+local base_lift_weight = base_silo.lift_weight
+    or data.raw["utility-constants"]["default"].default_rocket_lift_weight
+    or 1000000
+
+local working_silos = {}
+for _, tier in ipairs(config.tiers) do
+    -- Copy all launch behavior, graphics, and building-quality modifiers.
+    local silo = table.deepcopy(base_silo)
+    silo.name = tier.silo
+    silo.localised_name = {"", {"entity-name.rocket-silo"}, " (", {"quality-name." .. tier.quality}, ")"}
+    silo.hidden = true
+    silo.hidden_in_factoriopedia = true
+    silo.minable.result = "rocket-silo"
+    silo.placeable_by = {item = "rocket-silo", count = 1}
+    silo.crafting_categories = {config.category}
+    silo.fixed_recipe = tier.recipe
+    silo.fixed_quality = "normal"
+    -- Weight is in grams; vanilla capacities are 1000/1300/1600/1900/2500 kg.
+    -- Entity quality affects the inherited silo behavior, not this tier's capacity.
+    silo.lift_weight = base_lift_weight * tier.multiplier
+    working_silos[#working_silos + 1] = silo
+end
+
+data:extend(working_silos)
+
+-- Sound accents reference named working visualisations (including "crafting").
+-- Keep those together, then adapt the silo-only sprites into the assembler's body.
+local selector_graphics_set = table.deepcopy(base_silo.graphics_set)
+local selector_layers = {}
+for _, field in ipairs({
+    "shadow_sprite",
+    "hole_sprite",
+    "door_back_sprite",
+    "door_front_sprite",
+    "base_day_sprite",
+    "arm_01_back_animation",
+    "arm_02_right_animation",
+    "arm_03_front_animation",
+    "base_front_sprite",
+    "satellite_animation",
+}) do
+    local layer = table.deepcopy(base_silo[field])
+    -- Doors and arms stay in their closed, idle positions on the selector.
+    layer.frame_count = 1
+    layer.line_length = 1
+    selector_layers[#selector_layers + 1] = layer
+end
+selector_graphics_set.animation = {layers = selector_layers}
+
+-- Remove the vanilla entity before registering its assembling-machine replacement.
+data.raw["rocket-silo"]["rocket-silo"] = nil
+
+data:extend({
+    -- "rocket silo" assembly machine
+    {
+    type = "assembling-machine",
+    name = config.selector,
+    localised_name = {"entity-name.rocket-silo"},
+    localised_description = {"quality-rockets.choose-quality"},
+    gui_title_key = "quality-rockets.choose-quality",
+    hidden = true,
+    hidden_in_factoriopedia = true,
+    icon = "__base__/graphics/icons/rocket-silo.png",
+    icon_size = 64, icon_mipmaps = 4,
+    flags = {"placeable-neutral", "placeable-player", "player-creation"},
+    minable = {mining_time = 1, result = "rocket-silo"},
+    max_health = base_silo.max_health,
+    corpse = "big-remnants",
+    dying_explosion = "medium-explosion",
+    collision_box = table.deepcopy(base_silo.collision_box),
+    selection_box = table.deepcopy(base_silo.selection_box),
+    module_slots = base_silo.module_slots,
+    quality_affects_module_slots = base_silo.quality_affects_module_slots,
+    module_slots_quality_bonus = table.deepcopy(base_silo.module_slots_quality_bonus),
+    allowed_effects = {"consumption", "speed", "productivity", "pollution"},
+    crafting_categories = {config.category},
+    crafting_speed = 1,
+    energy_source = {
+      type = "electric",
+      usage_priority = "secondary-input",
+      emissions_per_minute = {pollution = 10},
+    },
+    energy_usage = "1MW",
+    ingredient_count = 10,
+    circuit_connector = table.deepcopy(base_silo.circuit_connector),
+    circuit_wire_max_distance = base_silo.circuit_wire_max_distance,
+    surface_conditions = table.deepcopy(base_silo.surface_conditions),
+    heating_energy = base_silo.heating_energy,
+    -- This also catches script placement that doesn't raise a build event.
+    created_effect = {
+      type = "direct",
+      action_delivery = {
+        type = "instant",
+        target_effects = {type = "script", effect_id = config.selector_created_effect},
+      },
+    },
+    graphics_set = selector_graphics_set,
+    impact_category = base_silo.impact_category,
+    working_sound = table.deepcopy(base_silo.working_sound),
+    open_sound = table.deepcopy(base_silo.open_sound),
+    close_sound = table.deepcopy(base_silo.close_sound),
+  },
+})
