@@ -11,12 +11,10 @@ script.on_event({
     defines.events.script_raised_built,
     defines.events.script_raised_revive,
 }, function(event)
-    selectors.register(event.entity)
+    selectors.register(event.entity, true)
 end)
 
-script.on_event(defines.events.on_entity_cloned, function(event)
-    selectors.register(event.destination)
-end)
+script.on_event(defines.events.on_entity_cloned, selectors.on_cloned)
 
 script.on_event(defines.events.on_script_trigger_effect, function(event)
     if event.effect_id == config.selector_created_effect then
@@ -27,11 +25,14 @@ end)
 -- Also retry a failed transfer after the player has removed incompatible items
 -- or circuit settings. Opening or closing the picker never chooses a tier.
 script.on_event(defines.events.on_gui_closed, function(event)
-    local entity = event.entity
-    if entity and entity.valid and entity.name == config.selector then
-        selectors.register(entity)
-    end
+    selectors.retry(event.entity)
 end)
+
+script.on_event(defines.events.on_gui_opened, function(event)
+    selectors.retry(event.entity)
+end)
+
+script.on_event(defines.events.on_object_destroyed, selectors.on_object_destroyed)
 
 script.on_event({defines.events.on_research_finished, defines.events.on_research_reversed}, function(event)
     selectors.update_recipes(event.research.force)
@@ -46,5 +47,8 @@ script.on_event(defines.events.on_forces_merged, function(event)
     selectors.update_recipes(event.destination)
 end)
 
--- Poll unconfigured selectors only. Completed silos use native rocket logic.
+-- Native recipe changes have no dedicated runtime event. Check registered
+-- working silos each tick so their lift capacity follows the player's choice.
+-- Replacements run outside native GUI callbacks.
+script.on_nth_tick(1, selectors.poll_working)
 script.on_nth_tick(10, selectors.poll)

@@ -3,6 +3,11 @@ local config = require("shared")
 local normal = data.raw.recipe["rocket-part"]
 local template = table.deepcopy(normal)
 local base_lift_weight = data.raw["rocket-silo"][config.tiers[1].silo].lift_weight
+local capacity_by_quality = {}
+for _, tier in ipairs(config.tiers) do
+    capacity_by_quality[tier.quality] = {"quality-rockets.lift-capacity-value",
+        tostring(base_lift_weight * tier.multiplier / 1000)}
+end
 
 for index, tier in ipairs(config.tiers) do
     local recipe = index == 1 and normal or table.deepcopy(template)
@@ -14,21 +19,26 @@ for index, tier in ipairs(config.tiers) do
         recipe.categories = {config.category}
     end
     recipe.enabled = false
-    recipe.hidden = false
+    -- Only the ordinary recipe is selectable. Its native quality picker supplies
+    -- ingredient badges and names; retain the old recipes for saved silos/blueprints.
+    recipe.hidden = index > 1
+    recipe.hidden_in_factoriopedia = index > 1
     recipe.hide_from_player_crafting = true
-    recipe.can_set_quality = false
+    recipe.can_set_quality = true
     recipe.auto_recycle = false
-    recipe.localised_name = {"quality-rockets.rocket-parts", {"quality-name." .. tier.quality}}
-    recipe.localised_description = {
-        "quality-rockets.recipe-description",
-        {"quality-name." .. tier.quality},
-        tostring(base_lift_weight * tier.multiplier / 1000),
+    recipe.localised_name = {"item-name.rocket-part"}
+    recipe.localised_description = {"quality-rockets.recipe-description"}
+    recipe.custom_tooltip_fields = table.deepcopy(template.custom_tooltip_fields or {})
+    recipe.custom_tooltip_fields[#recipe.custom_tooltip_fields + 1] = {
+        name = {"quality-rockets.lift-capacity"},
+        value = capacity_by_quality.normal,
+        quality_values = capacity_by_quality,
     }
     recipe.order = (template.order or "") .. "-quality-rockets-" .. index
     for _, ingredient in ipairs(recipe.ingredients) do
         if ingredient.type == "item" then
-            ingredient.quality_min = tier.quality
-            ingredient.quality_max = tier.quality
+            ingredient.quality_min = nil
+            ingredient.quality_max = nil
             ingredient.quality_change = nil
         end
     end

@@ -2,6 +2,11 @@
 Version: 0.1.0
 Date: 2026-11-28
   Changes:
+    - Return unlaunched rocket cargo to the selecting player's inventory on quality changes, keeping overflow and remote-view returns in silo trash as with rocket-part ingredients.
+    - Fixed recipe changes failing because the core copy utility was not imported at runtime. Added refund inventory space, unconfigured-selector item transfers, and attached-pod inventory deduplication, verified in a headless Factorio 2.1.25 regression scenario.
+    - Use the native Change recipe control beside the recipe name above crafting progress to change rocket quality, with native ingredient returns and no custom side panel or click handler. Tier changes delete built rockets and reset all construction and productivity progress, preserving modules, settings, wires, and unlaunched cargo as items.
     - release
-    - Selecting a rocket-parts tier converts the idle selector into a working rocket silo.
-    - Require exact ingredient qualities and set tier capacities from 1,000 to 2,500 kg.
+    - Rocket silos are replaced with an assembling machine prototype allowing selectable quality
+    - higher quality rockets can lift more weight at the regular quality improvment ratios (1.0x, 1.3x, 1.6x, 1.9x, 2.5x)
+    - Quality of the silo and quality of the rocket are independant.
+    - Select rocket ingredient quality with the standard recipe quality picker and quality badges instead of fixed-quality ingredient tooltips.

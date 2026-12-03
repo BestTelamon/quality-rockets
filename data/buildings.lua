@@ -1,6 +1,10 @@
 -- Keep the Space Age silo as the template before replacing it with the selector.
 local config = require("shared")
 local base_silo = data.raw["rocket-silo"]["rocket-silo"]
+-- A crafting trash inventory defaults to zero slots. Runtime transfers cannot
+-- grow it, so reserve room for native recipe refunds and recovered cargo.
+local refund_inventory_size = math.max(base_silo.trash_inventory_size or 0,
+    base_silo.logistic_trash_inventory_size or 0, 20)
 local base_lift_weight = base_silo.lift_weight
     or data.raw["utility-constants"]["default"].default_rocket_lift_weight
     or 1000000
@@ -10,16 +14,20 @@ for _, tier in ipairs(config.tiers) do
     -- Copy all launch behavior, graphics, and building-quality modifiers.
     local silo = table.deepcopy(base_silo)
     silo.name = tier.silo
-    silo.localised_name = {"", {"entity-name.rocket-silo"}, " (", {"quality-name." .. tier.quality}, ")"}
-    silo.hidden = false -- TODO back to true for release
-    silo.hidden_in_factoriopedia = false -- TODO back to true for release
+    -- Factorio adds the building's quality to this name; keep the rocket tier in the recipe.
+    silo.localised_name = {"entity-name.rocket-silo"}
+    silo.hidden = true
+    silo.hidden_in_factoriopedia = true 
     silo.minable.result = "rocket-silo"
     silo.placeable_by = {item = "rocket-silo", count = 1}
     silo.crafting_categories = {config.category}
-    silo.fixed_recipe = tier.recipe
-    silo.fixed_quality = "normal"
+    -- Let Factorio show its native change-recipe control beside the recipe
+    -- name, above crafting progress. Runtime assigns and validates the tier.
+    silo.fixed_recipe = nil
+    silo.fixed_quality = nil
+    silo.gui_title_key = "quality-rockets.choose-quality"
     silo.disabled_when_recipe_not_researched = true
-    -- Weight is in grams; vanilla capacities are 1000/1300/1600/1900/2500 kg.
+    silo.trash_inventory_size = refund_inventory_size
     -- Entity quality affects the inherited silo behavior, not this tier's capacity.
     silo.lift_weight = base_lift_weight * tier.multiplier
     working_silos[#working_silos + 1] = silo
@@ -86,6 +94,7 @@ data:extend({
     },
     energy_usage = "1MW",
     ingredient_count = 10,
+    trash_inventory_size = refund_inventory_size,
     circuit_connector = table.deepcopy(base_silo.circuit_connector),
     circuit_wire_max_distance = base_silo.circuit_wire_max_distance,
     surface_conditions = table.deepcopy(base_silo.surface_conditions),
