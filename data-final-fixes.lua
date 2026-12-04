@@ -63,3 +63,6 @@ for _, technology in pairs(data.raw.technology) do
         technology.effects[#technology.effects + 1] = effect
     end
 end
+
+-- Keep the vanilla prototype available through dependency update stages.
+data.raw["rocket-silo"]["rocket-silo"] = nil

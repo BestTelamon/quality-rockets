@@ -26,7 +26,7 @@ for _, tier in ipairs(config.tiers) do
     silo.fixed_recipe = nil
     silo.fixed_quality = nil
     silo.gui_title_key = "quality-rockets.choose-quality"
-    silo.disabled_when_recipe_not_researched = true
+    silo.disabled_when_recipe_not_researched = false
     silo.trash_inventory_size = refund_inventory_size
     -- Entity quality affects the inherited silo behavior, not this tier's capacity.
     silo.lift_weight = base_lift_weight * tier.multiplier
@@ -58,9 +58,6 @@ for _, field in ipairs({
     selector_layers[#selector_layers + 1] = layer
 end
 selector_graphics_set.animation = {layers = selector_layers}
-
--- Remove the vanilla entity before registering its assembling-machine replacement.
-data.raw["rocket-silo"]["rocket-silo"] = nil
 
 data:extend({
     -- "rocket silo" assembly machine

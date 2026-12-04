@@ -11,12 +11,6 @@ for _, tier in ipairs(config.tiers) do
     tiers_by_quality[tier.quality] = tier
 end
 
-local function unlocked(force, tier)
-    local technology = force.technologies["rocket-silo"]
-    return technology and technology.researched
-        and (tier.quality == "normal" or force.is_quality_unlocked(tier.quality))
-end
-
 local function copy_inventory(source, target)
     if not source or source.is_empty() then
         return
@@ -157,9 +151,9 @@ function selectors.register(entity, built)
         local entry = storage.working_silos[entity.unit_number] or {entity = entity}
         storage.working_silos[entity.unit_number] = entry
         local selected, _, exact_quality = selected_tier(entity)
-        local allowed = selected == tier and exact_quality and unlocked(entity.force, tier)
+        local allowed = selected == tier and exact_quality
         entity.disabled_by_script = not allowed
-        if not allowed then status(entity, selected and "research-required" or "choose-quality") end
+        if not allowed then status(entity, "choose-quality") end
     elseif entity.name == config.selector and entity.type == "assembling-machine" then
         entity.disabled_by_script = true
         status(entity, "choose-quality")
@@ -381,7 +375,6 @@ function selectors.activate(entry)
     source.disabled_by_script = true
     local tier, selection = selected_tier(source)
     if not tier then status(source, "choose-quality"); return false end
-    if not unlocked(source.force, tier) then status(source, "research-required"); return false end
     if entry.failed_recipe == selection then return false end
     if replace(entry, tier) then return true end
     entry.failed_recipe = selection
@@ -399,19 +392,13 @@ local function check_working(entry)
     local source = entry.entity
     local tier, selection, exact_quality = selected_tier(source)
     if tier == tiers_by_silo[source.name] and exact_quality then
-        local allowed = unlocked(source.force, tier)
-        source.disabled_by_script = not allowed
-        if allowed then
-            source.custom_status = nil
-            entry.failed_recipe = nil
-            entry.notified_selection = nil
-        else
-            status(source, "research-required")
-        end
+        source.disabled_by_script = false
+        source.custom_status = nil
+        entry.failed_recipe = nil
+        entry.notified_selection = nil
         return
     end
     source.disabled_by_script = true
-    if tier and not unlocked(source.force, tier) then status(source, "research-required"); return end
     if not tier and selection ~= "none" then status(source, "choose-quality"); return end
     local blocked = blocked_delivery(source)
     if blocked then
@@ -456,7 +443,7 @@ function selectors.poll()
 end
 
 function selectors.update_recipes(force)
-    for _, tier in ipairs(config.tiers) do force.recipes[tier.recipe].enabled = not not unlocked(force, tier) end
+    for _, tier in ipairs(config.tiers) do force.recipes[tier.recipe].enabled = true end
 end
 
 function selectors.initialize()
