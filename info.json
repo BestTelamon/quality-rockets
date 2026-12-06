@@ -9,7 +9,7 @@
         "quality",
         "? Krastorio2"
     ],
-    "description": "Adds the ability to use higher quality materials to build rockets, increasing their lift capacity.",
+    "description": "Do you even lift? Adds higher quality rockets with increased lift capacity.",
     "factorio_version": "2.1",
     "space_travel_required": true
 }
