@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.1
+Date: 2026-12-7
+  Graphics:
+    - Corrected graphical errors on a silo with no selected recipe.
+    - Corrected explosion type on a silo with no selected recipe.
+    - Corrected corpse of a silo with no selected recipe.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.0
 Date: 2026-12-3
   Changes:
