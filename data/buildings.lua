@@ -35,10 +35,49 @@ end
 
 data:extend(working_silos)
 
--- Sound accents reference named working visualisations (including "crafting").
--- Keep those together, then adapt the silo-only sprites into the assembler's body.
 local selector_graphics_set = table.deepcopy(base_silo.graphics_set)
 local selector_layers = {}
+local function add_selector_layer(sprite)
+    if sprite.layers then
+        for _, layer in ipairs(sprite.layers) do
+            layer = table.deepcopy(layer)
+            layer.frame_count = 1
+            layer.line_length = 1
+            selector_layers[#selector_layers + 1] = layer
+        end
+    else
+        sprite.frame_count = 1
+        sprite.line_length = 1
+        selector_layers[#selector_layers + 1] = sprite
+    end
+end
+local selector_robot_door = table.deepcopy(base_silo.robot_door.animation)
+local selector_engine_visualisation
+local selector_crafting_visualisation
+for _, visualisation in ipairs(base_silo.graphics_set.working_visualisations or {}) do
+    if visualisation.animation then
+        if visualisation.animation.filename == "__base__/graphics/entity/rocket-silo/engine.png" then
+            selector_engine_visualisation = table.deepcopy(visualisation)
+        elseif visualisation.animation.filename == "__base__/graphics/entity/rocket-silo/crafting.png" then
+            selector_crafting_visualisation = table.deepcopy(visualisation)
+        end
+    end
+end
+assert(selector_engine_visualisation, "Base rocket silo engine visualisation was not found")
+assert(selector_crafting_visualisation, "Base rocket silo crafting visualisation was not found")
+local selector_crafting_animation = selector_crafting_visualisation.animation
+selector_crafting_animation.frame_count = 1
+selector_crafting_animation.line_length = 1
+local selector_engine_animation = selector_engine_visualisation.animation
+selector_engine_animation.frame_count = 1
+selector_engine_animation.line_length = 1
+selector_engine_animation.priority = "medium"
+local selector_back_arm = table.deepcopy(base_silo.arm_01_back_animation)
+selector_back_arm.frame_count = 1
+selector_back_arm.line_length = 1
+selector_engine_visualisation.animation = {
+    layers = {selector_engine_animation, selector_back_arm},
+}
 for _, field in ipairs({
     "shadow_sprite",
     "hole_sprite",
@@ -47,20 +86,29 @@ for _, field in ipairs({
     "red_lights_back_sprites",
     "door_front_sprite",
     "base_day_sprite",
-    "arm_01_back_animation",
+}) do
+    -- Freeze all silo artwork on its first frame for the selector.
+    add_selector_layer(table.deepcopy(base_silo[field]))
+end
+add_selector_layer(selector_robot_door)
+for _, field in ipairs({
     "arm_02_right_animation",
+    "base_front_sprite",
     "arm_03_front_animation",
     "red_lights_front_sprites",
-    "base_front_sprite",
     "satellite_animation",
 }) do
-    local layer = table.deepcopy(base_silo[field])
-    -- Doors and arms stay in their closed, idle positions on the selector.
-    layer.frame_count = 1
-    layer.line_length = 1
-    selector_layers[#selector_layers + 1] = layer
+    add_selector_layer(table.deepcopy(base_silo[field]))
 end
 selector_graphics_set.animation = {layers = selector_layers}
+selector_graphics_set.idle_animation = table.deepcopy(selector_graphics_set.animation)
+selector_graphics_set.always_draw_idle_animation = true
+selector_graphics_set.working_visualisations = {
+    selector_crafting_visualisation,
+    selector_engine_visualisation,
+}
+local selector_working_sound = table.deepcopy(base_silo.working_sound)
+selector_working_sound.sound_accents = nil
 
 data:extend({
     -- "rocket silo" assembly machine
@@ -113,7 +161,7 @@ data:extend({
     },
     graphics_set = selector_graphics_set,
     impact_category = base_silo.impact_category,
-    working_sound = table.deepcopy(base_silo.working_sound),
+    working_sound = selector_working_sound,
     open_sound = table.deepcopy(base_silo.open_sound),
     close_sound = table.deepcopy(base_silo.close_sound),
   },
