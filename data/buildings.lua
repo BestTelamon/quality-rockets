@@ -16,6 +16,7 @@ for _, tier in ipairs(config.tiers) do
     silo.name = tier.silo
     -- Factorio adds the building's quality to this name; keep the rocket tier in the recipe.
     silo.localised_name = {"entity-name.rocket-silo"}
+    silo.localised_description = {"entity-description.rocket-silo"}
     silo.hidden = true
     silo.hidden_in_factoriopedia = true 
     silo.minable.result = "rocket-silo"
@@ -111,15 +112,16 @@ local selector_working_sound = table.deepcopy(base_silo.working_sound)
 selector_working_sound.sound_accents = nil
 
 data:extend({
-    -- "rocket silo" assembly machine
-    {
+  -- "Rocket silo" assembly machine
+  {
     type = "assembling-machine",
     name = config.selector,
     localised_name = {"entity-name.rocket-silo"},
-    localised_description = {"quality-rockets.choose-quality"},
+    localised_description = {"entity-description.rocket-silo"},
     gui_title_key = "quality-rockets.choose-quality",
-    hidden = true,
-    hidden_in_factoriopedia = true,
+    hidden = false, --[[Setting this to "false" fixed the "Made in" display bug for rocket parts, 
+    supposedly without creating any new script or menu bugs. Somehow.]]
+    hidden_in_factoriopedia = false,
     icon = "__base__/graphics/icons/rocket-silo.png",
     icon_size = 64, icon_mipmaps = 4,
     flags = {"placeable-neutral", "placeable-player", "player-creation"},
@@ -142,9 +144,9 @@ data:extend({
     energy_source = {
       type = "electric",
       usage_priority = "secondary-input",
-      emissions_per_minute = {pollution = 10},
+      drain = "8.33kW"
     },
-    energy_usage = "1MW",
+    energy_usage = "3990kW",
     ingredient_count = 10,
     trash_inventory_size = refund_inventory_size,
     circuit_connector = table.deepcopy(base_silo.circuit_connector),
