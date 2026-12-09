@@ -1,18 +1,18 @@
 {
-    "name": "quality-rockets",
-    "version": "0.1.3",
-    "title": "Quality Rockets",
-    "author": "Yessica_ (Liz Kazimiera)",
-    "dependencies": [
-        "base >= 2.1",
-        "space-age",
-        "quality",
-        "? Krastorio2",
-        "! maraxsis",
-        "! external-rocket-parts",
-        "! AdvancedRocketParts"
-    ],
-    "description": "Do you even lift? Adds higher quality rockets with increased lift capacity.",
-    "factorio_version": "2.1",
-    "space_travel_required": true
+  "name": "quality-rockets",
+  "version": "0.1.4",
+  "title": "Quality Rockets",
+  "author": "Yessica_ (Liz Kazimiera)",
+  "dependencies": [
+    "base >= 2.1",
+    "space-age",
+    "quality",
+    "? Krastorio2",
+    "! maraxsis",
+    "! external-rocket-parts",
+    "! AdvancedRocketParts"
+  ],
+  "description": "Do you even lift? Adds higher quality rockets with increased lift capacity.",
+  "factorio_version": "2.1",
+  "space_travel_required": true
 }

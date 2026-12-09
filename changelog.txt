@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.4
+Date: 2026-12-9
+  Changes:
+    - Rocket silos now display the correct entity description.
+    - Fixed various other menu bugs/inconsistencies.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.3
 Date: 2026-12-8
   Changes:
